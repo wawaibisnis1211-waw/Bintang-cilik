@@ -1,0 +1,9 @@
+{
+  "name": "Bintang Cilik",
+  "short_name": "BintangCilik",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#fff7ed",
+  "theme_color": "#f59e0b",
+  "description": "Aplikasi kegiatan harian anak, sholat 5 waktu, dan sistem bintang reward."
+}
