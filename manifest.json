@@ -1,9 +1,26 @@
 {
+  "id": "./",
   "name": "Bintang Cilik",
   "short_name": "BintangCilik",
   "start_url": "./index.html",
+  "scope": "./",
   "display": "standalone",
+  "orientation": "portrait",
   "background_color": "#fff7ed",
   "theme_color": "#f59e0b",
-  "description": "Aplikasi kegiatan harian anak, sholat 5 waktu, mandi pagi siang sore, dan sistem bintang reward."
+  "description": "Aplikasi kegiatan harian anak, sholat 5 waktu, mandi pagi siang sore, dan sistem bintang reward.",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
 }
