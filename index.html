@@ -321,6 +321,27 @@
       gap: 8px;
     }
 
+    .reward-card.utama {
+      background: #fdf2f8;
+      border-color: #f472b6;
+    }
+
+    .reward-card.bonus {
+      background: #eff6ff;
+      border-color: #60a5fa;
+    }
+
+    .reward-badge {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.08);
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+
     .reward-top {
       font-size: 26px;
     }
@@ -617,6 +638,7 @@
       <div id="tabActivities" class="parent-tab">
         <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
           <button class="btn btn-green" id="addSholat5Btn" type="button">🕌 Lengkapi Sholat 5 Waktu</button>
+          <button class="btn btn-soft" id="addMandi3Btn" type="button">🛁 Lengkapi Mandi Pagi Siang Sore</button>
         </div>
         <form id="addActivityForm" class="section-card" style="box-shadow:none;background:#f8fafc;">
           <div style="font-weight:800;margin-bottom:10px;">➕ Tambah Kegiatan Baru</div>
@@ -635,7 +657,7 @@
             </div>
             <div class="field">
               <label for="actTitle">Nama Kegiatan</label>
-              <input type="text" id="actTitle" placeholder="Contoh: Sholat Subuh / Rapikan mainan" required />
+              <input type="text" id="actTitle" placeholder="Contoh: Sholat Subuh / Mandi pagi" required />
             </div>
             <div class="field">
               <label for="actStars">Jumlah Bintang</label>
@@ -653,12 +675,15 @@
 
       <!-- Tab Reward -->
       <div id="tabRewards" class="parent-tab" style="display:none;">
+        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
+          <button class="btn btn-green" id="restoreDefaultRewardsBtn" type="button">🎁 Terapkan Paket Reward (Jajan, Mainan, Jalan-Jalan, Utama & Bonus)</button>
+        </div>
         <form id="addRewardForm" class="section-card" style="box-shadow:none;background:#f8fafc;">
           <div style="font-weight:800;margin-bottom:10px;">🎁 Tambah Hadiah / Reward</div>
           <div class="form-grid">
             <div class="field">
               <label for="rewEmoji">Emoji</label>
-              <input type="text" id="rewEmoji" value="🍨" maxlength="4" required />
+              <input type="text" id="rewEmoji" value="🍬" maxlength="4" required />
             </div>
             <div class="field">
               <label for="rewCost">Harga (Bintang)</label>
@@ -666,8 +691,16 @@
             </div>
           </div>
           <div class="field">
+            <label for="rewType">Jenis Reward</label>
+            <select id="rewType">
+              <option value="biasa">Reward Reguler</option>
+              <option value="utama">Reward Utama</option>
+              <option value="bonus">Bonus Reward</option>
+            </select>
+          </div>
+          <div class="field">
             <label for="rewName">Nama Reward</label>
-            <input type="text" id="rewName" placeholder="Contoh: Es krim favorit / Main sepeda 30 menit" required />
+            <input type="text" id="rewName" placeholder="Contoh: Jajan / Beli mainan / Jalan jalan" required />
           </div>
           <button class="btn btn-primary" type="submit">Tambah Reward</button>
         </form>
@@ -747,7 +780,7 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    const STORAGE_KEY = "bintang_cilik_data_v1";
+    const STORAGE_KEY = "bintang_cilik_data_v2";
 
     const SHOLAT_5_WAKTU = [
       { id: "sholat-subuh", emoji: "🕌", title: "Sholat Subuh", category: "Pagi", stars: 3, note: "Sholat Subuh di pagi hari", completed: false },
@@ -755,6 +788,20 @@
       { id: "sholat-ashar", emoji: "🕌", title: "Sholat Ashar", category: "Siang", stars: 3, note: "Sholat Ashar menjelang sore", completed: false },
       { id: "sholat-maghrib", emoji: "🕌", title: "Sholat Maghrib", category: "Sore", stars: 3, note: "Sholat Maghrib saat senja", completed: false },
       { id: "sholat-isya", emoji: "🕌", title: "Sholat Isya", category: "Sore", stars: 3, note: "Sholat Isya sebelum tidur", completed: false }
+    ];
+
+    const MANDI_PAGI_SIANG_SORE = [
+      { id: "mandi-pagi", emoji: "🛁", title: "Mandi Pagi", category: "Pagi", stars: 2, note: "Segar dan bersih di pagi hari", completed: false },
+      { id: "mandi-siang", emoji: "🚿", title: "Mandi Siang", category: "Siang", stars: 2, note: "Membersihkan badan saat siang", completed: false },
+      { id: "mandi-sore", emoji: "🛁", title: "Mandi Sore", category: "Sore", stars: 2, note: "Mandi sore agar wangi dan nyaman", completed: false }
+    ];
+
+    const DEFAULT_REWARDS = [
+      { id: "rew-jajan", emoji: "🍬", name: "Jajan", cost: 8, badge: "Hadiah", type: "biasa" },
+      { id: "rew-mainan", emoji: "🧸", name: "Beli mainan", cost: 15, badge: "Hadiah", type: "biasa" },
+      { id: "rew-jalan", emoji: "🚗", name: "Jalan jalan", cost: 12, badge: "Hadiah", type: "biasa" },
+      { id: "rew-utama", emoji: "🏆", name: "Reward Utama", cost: 25, badge: "Reward Utama", type: "utama" },
+      { id: "rew-bonus", emoji: "🌟", name: "Bonus Reward", cost: 10, badge: "Bonus Reward", type: "bonus" }
     ];
 
     const DEFAULT_STATE = {
@@ -766,17 +813,13 @@
       activeFilter: "Semua",
       activities: [
         ...SHOLAT_5_WAKTU,
+        ...MANDI_PAGI_SIANG_SORE,
         { id: "act-pagi-1", emoji: "🛏️", title: "Merapikan tempat tidur", category: "Pagi", stars: 2, note: "Lipat selimut dan rapikan bantal", completed: false },
         { id: "act-pagi-2", emoji: "🪥", title: "Sarapan & sikat gigi pagi", category: "Pagi", stars: 2, note: "Makan sehat lalu sikat gigi", completed: false },
         { id: "act-siang-1", emoji: "📚", title: "Belajar / mengaji", category: "Siang", stars: 3, note: "Fokus belajar atau mengaji", completed: false },
         { id: "act-sore-1", emoji: "🧸", title: "Membereskan mainan", category: "Sore", stars: 2, note: "Simpan mainan ke tempatnya", completed: false }
       ],
-      rewards: [
-        { id: "rew-1", emoji: "🍨", name: "Es Krim Favorit", cost: 8 },
-        { id: "rew-2", emoji: "🚲", name: "Main Sepeda 30 Menit", cost: 10 },
-        { id: "rew-3", emoji: "🎨", name: "Mewarnai / Craft Baru", cost: 12 },
-        { id: "rew-4", emoji: "🎬", name: "Nonton Film Keluarga", cost: 15 }
-      ],
+      rewards: structuredClone(DEFAULT_REWARDS),
       history: []
     };
 
@@ -890,9 +933,12 @@
       } else {
         rewGrid.innerHTML = state.rewards.map(r => {
           const canClaim = state.stars >= r.cost;
+          const extraClass = r.type === "utama" ? "utama" : (r.type === "bonus" ? "bonus" : "");
+          const badgeHtml = r.badge ? `<div class="reward-badge">${escapeHtml(r.badge)}</div>` : "";
           return `
-            <div class="reward-card">
+            <div class="reward-card ${extraClass}">
               <div>
+                ${badgeHtml}
                 <div class="reward-top">${r.emoji || "🎁"}</div>
                 <div class="reward-name">${escapeHtml(r.name)}</div>
                 <div class="reward-cost">⭐ ${r.cost} Bintang</div>
@@ -983,7 +1029,6 @@
       });
     });
 
-    // PIN & Mode Orang Tua
     const pinModal = document.getElementById("pinModal");
     const parentModal = document.getElementById("parentModal");
 
@@ -1065,7 +1110,7 @@
         <div class="manage-item">
           <div>
             <strong>${r.emoji || "🎁"} ${escapeHtml(r.name)}</strong>
-            <div style="font-size:0.78rem;color:var(--muted);">Harga: ${r.cost} ⭐</div>
+            <div style="font-size:0.78rem;color:var(--muted);">Harga: ${r.cost} ⭐${r.badge ? " • " + escapeHtml(r.badge) : ""}</div>
           </div>
           <button class="btn btn-danger" onclick="deleteReward('${r.id}')" type="button" style="padding:6px 10px;font-size:0.8rem;">Hapus</button>
         </div>
@@ -1098,6 +1143,27 @@
       showToast(added > 0 ? `${added} kegiatan Sholat 5 Waktu ditambahkan` : "Sholat 5 Waktu sudah tersedia");
     });
 
+    document.getElementById("addMandi3Btn").addEventListener("click", () => {
+      let added = 0;
+      for (const m of MANDI_PAGI_SIANG_SORE) {
+        const exists = state.activities.some(a => a.title.toLowerCase() === m.title.toLowerCase());
+        if (!exists) {
+          state.activities.unshift({ ...m, id: `${m.id}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`, completed: false });
+          added++;
+        }
+      }
+      saveState();
+      renderAll();
+      showToast(added > 0 ? `${added} kegiatan Mandi Pagi Siang Sore ditambahkan` : "Kegiatan Mandi Pagi Siang Sore sudah tersedia");
+    });
+
+    document.getElementById("restoreDefaultRewardsBtn").addEventListener("click", () => {
+      state.rewards = structuredClone(DEFAULT_REWARDS);
+      saveState();
+      renderAll();
+      showToast("Daftar reward diperbarui ke paket lengkap");
+    });
+
     document.getElementById("addActivityForm").addEventListener("submit", (e) => {
       e.preventDefault();
       const emoji = document.getElementById("actEmoji").value.trim() || "⭐";
@@ -1126,9 +1192,11 @@
       e.preventDefault();
       const emoji = document.getElementById("rewEmoji").value.trim() || "🎁";
       const cost = Math.max(1, parseInt(document.getElementById("rewCost").value, 10) || 1);
+      const type = document.getElementById("rewType").value;
       const name = document.getElementById("rewName").value.trim();
       if (!name) return;
-      state.rewards.push({ id: `rew-${Date.now()}`, emoji, cost, name });
+      const badge = type === "utama" ? "Reward Utama" : (type === "bonus" ? "Bonus Reward" : "Hadiah");
+      state.rewards.push({ id: `rew-${Date.now()}`, emoji, cost, name, type, badge });
       document.getElementById("rewName").value = "";
       saveState();
       renderAll();
